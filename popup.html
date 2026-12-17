@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>网盘猫URL批量管理</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="">
+      <span>网盘猫<span class="sub">URL 批量管理</span></span>
+      <em id="ver"></em>
+    </div>
+    <div class="tabbar">
+      <nav class="tabs">
+        <button class="tab active" data-tab="copy" type="button">复制网址</button>
+        <button class="tab" data-tab="open" type="button">批量打开</button>
+        <button class="tab" data-tab="library" type="button">网址库<span class="tabnum" id="libTabNum"></span></button>
+      </nav>
+      <a class="site" id="siteLink" href="https://wangpanmao.com" target="_blank" rel="noopener" title="打开网盘猫主站">
+        <img src="icons/icon16.png" alt="">
+        <span>wangpanmao.com</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ============ 复制网址 ============ -->
+  <section class="panel active" id="panel-copy">
+    <div class="grid2">
+      <div class="field">
+        <label for="copyScope">范围</label>
+        <select id="copyScope">
+          <option value="window">当前窗口</option>
+          <option value="all">全部窗口</option>
+          <option value="highlighted">仅选中的标签</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="copyFormat">复制内容</label>
+        <select id="copyFormat">
+          <option value="text">只复制网址（默认）</option>
+          <option value="title-url">复制所有 · 标题 + 网址</option>
+          <option value="html">HTML 链接</option>
+          <option value="json">JSON</option>
+          <option value="custom">自定义模板</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" id="templateField" hidden>
+      <label for="copyTemplate">模板（$title / $url / $index）</label>
+      <input id="copyTemplate" type="text" spellcheck="false" placeholder="$index. $title - $url">
+    </div>
+
+    <div class="checks">
+      <label class="chk"><input type="checkbox" id="onlyHttp"> 只保留 http/https</label>
+      <label class="chk"><input type="checkbox" id="dedupeCopy"> 去重</label>
+      <label class="chk" id="anchorChk"><input type="checkbox" id="titleAsAnchor"> HTML 用标题做链接文字</label>
+    </div>
+
+    <div class="listhead">
+      <span id="copyCount">0 个网址</span>
+      <span class="acts">
+        <button class="mini" id="copySelAll" type="button">全选</button>
+        <button class="mini" id="refreshBtn" type="button">刷新</button>
+      </span>
+    </div>
+    <div class="tablist" id="tabList"></div>
+
+    <div class="foot">
+      <button class="primary" id="copyBtn" type="button">复制到剪贴板</button>
+      <span class="msg" id="copyMsg"></span>
+      <span class="spacer"></span>
+      <select id="saveCat" class="catpick" title="保存到哪个分类"></select>
+      <button class="mini" id="saveLibBtn" type="button">保存到库</button>
+    </div>
+  </section>
+
+  <!-- ============ 批量打开 ============ -->
+  <section class="panel" id="panel-open">
+    <div class="listhead">
+      <span>网址列表 · 一行一个</span>
+      <span class="muted" id="openCount">0 个</span>
+    </div>
+    <textarea id="urls" spellcheck="false" placeholder="https://example.com&#10;https://example.org&#10;example.net"></textarea>
+    <div class="tools">
+      <button class="mini" id="pasteBtn" type="button">粘贴</button>
+      <button class="mini" id="copyListBtn" type="button">复制</button>
+      <button class="mini" id="clearBtn" type="button">清空</button>
+      <button class="mini" id="openListSaveBtn" type="button">保存到库</button>
+      <span class="msg" id="pasteMsg"></span>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="openMode">打开方式</label>
+        <select id="openMode">
+          <option value="tab">当前窗口 · 新标签页</option>
+          <option value="window">全部开在新窗口</option>
+          <option value="each">每个网址独立窗口</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="openMax">数量上限（0 = 不限）</label>
+        <input id="openMax" type="number" min="0" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="checks">
+      <label class="chk"><input type="checkbox" id="addScheme"> 自动补全 http://</label>
+      <label class="chk"><input type="checkbox" id="dedupeOpen"> 去重</label>
+      <label class="chk"><input type="checkbox" id="rememberList"> 记住列表</label>
+      <label class="chk"><input type="checkbox" id="cleanOpened"> 打开后移除</label>
+    </div>
+
+    <div class="foot">
+      <button class="primary" id="openBtn" type="button">全部打开</button>
+      <span class="msg" id="openMsg"></span>
+    </div>
+  </section>
+
+  <!-- ============ 网址库 ============ -->
+  <section class="panel" id="panel-library">
+    <div class="catbar">
+      <div class="chips" id="catChips"></div>
+    </div>
+
+    <div class="librow">
+      <input id="libSearch" type="text" spellcheck="false" placeholder="搜索标题或网址…">
+      <input id="newCatName" class="newcat" type="text" maxlength="12" placeholder="新分类名">
+      <button class="mini" id="newCatBtn" type="button">＋ 新建</button>
+      <button class="mini" id="libRenameBtn" type="button" hidden>重命名</button>
+      <button class="mini danger" id="libDelCatBtn" type="button" hidden>删除分类</button>
+    </div>
+
+    <div class="checks libopts">
+      <span class="optlabel">网址打开后：</span>
+      <label class="chk"><input type="radio" name="libAfter" id="libAfterKeep" value="keep" checked> 保留（默认，只标记不删）</label>
+      <label class="chk"><input type="radio" name="libAfter" id="libAfterDel" value="delete"> 从库里删除</label>
+    </div>
+
+    <div class="listhead">
+      <span id="libCount">0 条</span>
+      <span class="acts">
+        <button class="mini" id="libSelAll" type="button">全选</button>
+        <button class="mini" id="libSelNone" type="button">清空选择</button>
+      </span>
+    </div>
+    <div class="tablist lib" id="libList"></div>
+
+    <div class="importpane" id="importPane" hidden>
+      <div class="iphead">
+        <span>粘贴一大段网址（一行一个，混着文字也行，会自动只留网址）</span>
+        <span class="muted" id="importStat">识别 0 个网址</span>
+      </div>
+      <textarea id="importText" spellcheck="false" placeholder="https://www.example.com/&#10;标题在这里  https://item.taobao.com/item.htm?id=123&#10;www.xxx.com&#10;这行没有网址，会被忽略"></textarea>
+      <div class="iprow">
+        <span class="optlabel">存到</span>
+        <select id="importCat" class="catpick"></select>
+        <button class="primary" id="importGo" type="button">导入</button>
+        <button class="mini" id="importPaste" type="button">粘贴剪贴板</button>
+        <button class="mini" id="importCancel" type="button">取消</button>
+        <span class="msg" id="importMsg"></span>
+      </div>
+    </div>
+
+    <div class="foot">
+      <button class="primary" id="libOpenBtn" type="button">打开选中</button>
+      <button class="mini danger" id="libDelBtn" type="button">删除选中</button>
+      <span class="msg" id="libMsg"></span>
+      <span class="spacer"></span>
+      <button class="mini" id="importOpenBtn" type="button">导入</button>
+    </div>
+  </section>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.log
+
+# build output
+*.zip
+*.crx
+*.pem
+
+# test / temp
+node_modules/
+_tmp/

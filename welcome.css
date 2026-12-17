@@ -1,0 +1,252 @@
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #f7f9fc;
+  --fg: #1c1f23;
+  --muted: #7a828c;
+  --line: #e6e9ee;
+  --brand: #2f6bff;
+  --brand-d: #1f52d6;
+  --pink: #c2187b;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.6 "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+}
+
+.wrap {
+  width: 900px;
+  margin: 0 auto;
+  padding: 40px 0 56px;
+}
+
+/* ---------- 头部 ---------- */
+.hero {
+  text-align: center;
+  padding: 34px 40px 30px;
+  background: linear-gradient(180deg, #ffffff, #fdfdff);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(31, 82, 214, .06);
+}
+
+.cake { font-size: 40px; line-height: 1; }
+
+.hero h1 {
+  margin: 12px 0 6px;
+  font-size: 26px;
+  letter-spacing: .5px;
+}
+
+.hero .sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.heroBtns {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #3d4855;
+  border-radius: 9px;
+  padding: 10px 22px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+
+.btn:hover { border-color: #c8d2e4; color: var(--brand); }
+.btn:active { transform: translateY(1px); }
+
+.btn.primary {
+  background: linear-gradient(180deg, #3d79ff, var(--brand));
+  border-color: var(--brand-d);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(47, 107, 255, .28);
+}
+
+.btn.primary:hover { filter: brightness(1.06); color: #fff; }
+
+.ver {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #9aa3ae;
+}
+
+/* ---------- 三步上手 ---------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.step {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.step .n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(47, 107, 255, .1);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.step h3 {
+  margin: 10px 0 4px;
+  font-size: 14px;
+}
+
+.step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+/* ---------- 广告 / 推荐位 ---------- */
+.ads {
+  margin-top: 26px;
+}
+
+.adsHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.adsHead h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.adsHead span {
+  font-size: 12px;
+  color: #a6aeb8;
+}
+
+.adBanner {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 22px 26px;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(120deg, #2f6bff, #7b4dff 55%, #c2187b);
+  box-shadow: 0 12px 28px rgba(47, 107, 255, .22);
+}
+
+.adBanner .tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .22);
+}
+
+.adBanner h3 {
+  margin: 8px 0 4px;
+  font-size: 20px;
+}
+
+.adBanner p {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, .88);
+}
+
+.adBanner .go {
+  margin-top: 12px;
+  display: inline-block;
+  font-size: 12.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, .6);
+}
+
+.adGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.adCard {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 15px;
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+
+.adCard:hover {
+  transform: translateY(-2px);
+  border-color: #cfd9ea;
+  box-shadow: 0 10px 22px rgba(28, 31, 35, .07);
+}
+
+.adCard .ic {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.adCard h4 {
+  margin: 9px 0 3px;
+  font-size: 13.5px;
+}
+
+.adCard p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.adCard .u {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #aab2bd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 纯文字赞助位（没有图/链接兜底用） */
+.adCard.plain { background: linear-gradient(180deg, #fff, #fafbff); }
+
+/* ---------- 页脚 ---------- */
+.foot {
+  margin-top: 26px;
+  text-align: center;
+  color: #9aa3ae;
+  font-size: 12px;
+}
+
+.foot p { margin: 0; }

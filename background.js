@@ -263,8 +263,24 @@ chrome.runtime.onInstalled.addListener((details) => {
   buildMenus();
   if (details.reason === 'install') {
     chrome.action.setBadgeText({ text: '' });
+    /* 首次安装：打开「恭贺安装成功」页（页面里带自家站点与广告位） */
+    try {
+      chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+    } catch (e) {
+      /* ignore */
+    }
   }
 });
+
+/* 卸载后跳到自家站点（只能开一个 URL，跑不了代码） */
+try {
+  const ver = chrome.runtime.getManifest().version;
+  chrome.runtime.setUninstallURL(
+    'https://wangpanmao.com/?from=url-manager-uninstall&v=' + encodeURIComponent(ver) + '&lang=' + uiLang()
+  );
+} catch (e) {
+  /* ignore */
+}
 
 chrome.runtime.onStartup.addListener(buildMenus);
 

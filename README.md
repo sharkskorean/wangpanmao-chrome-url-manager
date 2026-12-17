@@ -3,7 +3,7 @@
 > **Chrome 插件 / Chrome Extension** — 一键复制当前窗口所有标签页网址，批量打开网址，还能当**网址收藏夹**用：网址分类收藏、点开就走。把老牌 `Copy All URLs` 和 `Bulk URL Opener` 两个插件合二为一，Manifest V3 重写。**界面中英双语，按浏览器语言自动切换。**
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-2f7d32)](https://developer.chrome.com/docs/extensions/develop/migrate)
-[![Version](https://img.shields.io/badge/version-1.5.0-c2187b)](#更新日志)
+[![Version](https://img.shields.io/badge/version-1.5.1-c2187b)](#更新日志)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ![复制网址](screenshots/popup-copy.png)
@@ -18,7 +18,7 @@
 | **英文下载地址** / English download | [Releases · wangpanmao-chrome-url-manager](https://github.com/sharkskorean/wangpanmao-chrome-url-manager/releases/latest) |
 | 英文说明页（只有说明，源码不在这） | [wangpanmao-chrome-url-manager-en](https://github.com/sharkskorean/wangpanmao-chrome-url-manager-en) |
 
-最新版本 **v1.5.0**，包名 `wangpanmao-url-manager_v1.5.0.zip`，解压后按下面「安装」加载即可。
+最新版本 **v1.5.1**，包名 `wangpanmao-url-manager_v1.5.1.zip`，解压后按下面「安装」加载即可。
 
 ## 这个 Chrome 插件能干什么
 
@@ -49,7 +49,7 @@
 
 - 就是一个**网址收藏夹**：把要留着的页面按分类存起来，下次要用直接从库里点开，比浏览器书签更好管批量
 - 分类管理：内置 **壁纸 / 淘宝 / 小红书 / 未分类**，可自己新建、重命名、删除（删除二次确认，会连带删掉该分类下的网址）
-- **装好就有一组能用的网址**：「壁纸」分类预置 10 个精选站点（本站、彼岸图网、极简壁纸、Wallhaven、Pixabay、Unsplash、百度图片、B站动态壁纸、淘宝壁纸、小红书壁纸），点开即用，不用先建库；英文浏览器预置的是 Unsplash / Pexels / WallpaperFlare / 4K Wallpapers / Reddit 等英文站。预置只在库里一条都没有时写入，已有收藏的老用户不受影响
+- **装好就有一组能用的网址**：「壁纸」分类预置 10 条，全部是网盘猫自家壁纸站的页面（首页 + 第 2~10 页），装完直接点开就能看，不用先自己攒库。预置只在库里一条都没有时写入一次，已有收藏的老用户不受影响；英文浏览器只把标题换成英文，链接还是本站
 - 列表「标题 + 网址」两行显示，支持搜索
 - **点一下直接打开**；勾选多条可「打开选中（N）」批量打开
 - **打开过的明显不同**：淡绿底 + 左侧绿条、标题变灰、右侧「已打开 10:08」徽标（开过多次显示「3 次」）
@@ -62,6 +62,16 @@
 - 数据存在浏览器本地（`chrome.storage.local`），关浏览器、重装都不丢；同一分类内同一网址不重复收录
 
 ![网址库](screenshots/popup-library.png)
+
+## 安装成功页（含广告位）
+
+装好那一刻会自动打开 `welcome.html`：一句恭喜 + 三步上手 + 一排推荐位。推荐位全在 `welcome.js` 顶部的 `ADS` 里配置，改文案、换链接、加到 6 个卡片都只动这一个文件，不用碰别的代码。
+
+![安装成功页](screenshots/welcome.png)
+
+> **广告位能放什么**：自家站点、自家软件、淘宝客 / 京东联盟这类联盟链接都可以。**AdSense 这类平台不能放** —— 它们的政策明确禁止在浏览器扩展里投放，Chrome 商店也会因此拒审或下架，别踩。
+
+卸载时没有可执行的代码，只能跳一个网址，已设为 `wangpanmao.com/?from=url-manager-uninstall&v=<版本>&lang=<语言>`，用来统计卸载来源。
 
 ## 安装
 
@@ -106,6 +116,13 @@
 （可在 `chrome://extensions/shortcuts` 自行修改）
 
 ## 更新日志
+
+### v1.5.1
+
+- **安装后自动打开「安装成功」页**：恭喜文案 + 三步上手 + 推荐位（自家壁纸站横幅、自家主站、GitHub、广告位招租）
+- 预置的 10 条网址改成**只放网盘猫自家壁纸站**（首页 + 第 2~10 页），不再混入外部站点
+- 卸载时跳转到自家站点（带 `from=url-manager-uninstall` 和版本号，可在统计里看到卸载来源）
+- 截图新增「安装成功页」
 
 ### v1.5.0
 

@@ -38,33 +38,21 @@ const DEFAULT_CATS = [
   { id: 'c_misc', name: '未分类', builtin: true }
 ];
 
-/* 首次安装时「壁纸」分类自带的 10 个网址（按界面语言给对应语种的站） */
-const SEED_WALLPAPERS = {
-  zh: [
-    { title: '网盘猫壁纸 · 本站', url: 'https://wallpaper.wangpanmao.com/' },
-    { title: '彼岸图网 · 4K 风景', url: 'https://pic.netbian.com/4kfengjing/' },
-    { title: '极简壁纸 · 手机竖屏', url: 'https://bz.zzzmh.cn/' },
-    { title: 'Wallhaven · 高清壁纸', url: 'https://wallhaven.cc/' },
-    { title: 'Pixabay · 壁纸图库', url: 'https://pixabay.com/zh/images/search/wallpaper/' },
-    { title: 'Unsplash · Wallpapers', url: 'https://unsplash.com/t/wallpapers' },
-    { title: '百度图片 · 4K 壁纸', url: 'https://image.baidu.com/search/index?tn=baiduimage&word=4K%E5%A3%81%E7%BA%B8' },
-    { title: 'B站 · 动态壁纸', url: 'https://search.bilibili.com/all?keyword=%E5%8A%A8%E6%80%81%E5%A3%81%E7%BA%B8' },
-    { title: '淘宝 · 壁纸', url: 'https://s.taobao.com/search?q=%E5%A3%81%E7%BA%B8' },
-    { title: '小红书 · 壁纸', url: 'https://www.xiaohongshu.com/search_result?keyword=%E5%A3%81%E7%BA%B8' }
-  ],
-  en: [
-    { title: 'Wangpanmao Wallpapers', url: 'https://wallpaper.wangpanmao.com/' },
-    { title: 'Wallhaven', url: 'https://wallhaven.cc/' },
-    { title: 'Unsplash · Wallpapers', url: 'https://unsplash.com/t/wallpapers' },
-    { title: 'Pexels · Wallpapers', url: 'https://www.pexels.com/search/wallpaper/' },
-    { title: 'Pixabay · Wallpapers', url: 'https://pixabay.com/images/search/wallpaper/' },
-    { title: 'WallpaperFlare', url: 'https://www.wallpaperflare.com/' },
-    { title: '4K Wallpapers', url: 'https://4kwallpapers.com/' },
-    { title: 'Reddit · r/wallpapers', url: 'https://www.reddit.com/r/wallpapers/' },
-    { title: 'Pinterest · wallpapers', url: 'https://www.pinterest.com/search/pins/?q=wallpapers' },
-    { title: 'YouTube · live wallpaper', url: 'https://www.youtube.com/results?search_query=live+wallpaper+4k' }
-  ]
-};
+/* 首次安装时「壁纸」分类自带的 10 个网址：只放自己的站（首页 + 第 2~10 页） */
+const WP_SITE = 'https://wallpaper.wangpanmao.com/';
+function seedWallpapers(lang) {
+  const zh = lang !== 'en';
+  const list = [];
+  for (let p = 1; p <= 10; p++) {
+    list.push({
+      title: p === 1
+        ? (zh ? '网盘猫壁纸 · 首页' : 'Wangpanmao Wallpapers')
+        : (zh ? `网盘猫壁纸 · 第 ${p} 页` : `Wangpanmao Wallpapers · Page ${p}`),
+      url: p === 1 ? WP_SITE : WP_SITE + 'p/' + p + '.html'
+    });
+  }
+  return list;
+}
 
 let settings = { ...DEFAULTS };
 let currentTabs = [];
@@ -176,7 +164,7 @@ function normalizeLib(raw) {
 function seedLibrary() {
   if (lib.seeded) return;
   if (!lib.items.length) {
-    const list = SEED_WALLPAPERS[I18N.getLang() === 'en' ? 'en' : 'zh'];
+    const list = seedWallpapers(I18N.getLang() === 'en' ? 'en' : 'zh');
     const now = Date.now();
     list.forEach((s, i) => {
       lib.items.push({

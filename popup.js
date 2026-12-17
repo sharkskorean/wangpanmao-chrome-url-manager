@@ -38,17 +38,31 @@ const DEFAULT_CATS = [
   { id: 'c_misc', name: '未分类', builtin: true }
 ];
 
-/* 首次安装时「壁纸」分类自带的 10 个网址：只放自己的站（首页 + 第 2~10 页） */
+/* 首次安装时「壁纸」分类自带的 10 个网址：全部是网盘猫壁纸站真实存在的页面
+   （首页 + 最新的 9 条壁纸详情页，标题就是站里的原标题） */
 const WP_SITE = 'https://wallpaper.wangpanmao.com/';
+const WP_ITEMS = [
+  { id: 2984, title: '公路上大量猴子聚集在汽车上动态壁纸高清华为手机锁屏2984' },
+  { id: 2983, title: '清透浅水下铺着圆润的白石动态壁纸高清安卓手机壁纸2983' },
+  { id: 2982, title: '晴日海滩椰树旁浪涛漫过沙岸动态壁纸高清安卓全屏壁纸2982' },
+  { id: 2981, title: '月夜海滩小岛上椰树挺立螃蟹在滩动态壁纸高清安卓全屏壁纸2981' },
+  { id: 2980, title: '夕阳山峦上空小悟空乘筋斗云飞行动态壁纸高清苹果手机锁屏2980' },
+  { id: 2979, title: '海滩海面落日飞鸟掠过动态壁纸高清安卓屏保壁纸2979' },
+  { id: 2978, title: '海面之上满月升起洒下银辉动态壁纸高清安卓屏保壁纸2978' },
+  { id: 2977, title: '暗夜草丛中女孩坐地持黄花仰望动态壁纸高清苹果手机壁纸2977' },
+  { id: 2976, title: '暖光下樱花树花瓣飘落地面铺花动态壁纸高清华为手机锁屏2976' }
+];
+
 function seedWallpapers(lang) {
   const zh = lang !== 'en';
-  const list = [];
-  for (let p = 1; p <= 10; p++) {
+  const list = [{
+    title: zh ? '手机动态壁纸 · 免费下载（网盘猫壁纸）' : 'Live wallpapers — Wangpanmao',
+    url: WP_SITE
+  }];
+  for (const it of WP_ITEMS) {
     list.push({
-      title: p === 1
-        ? (zh ? '网盘猫壁纸 · 首页' : 'Wangpanmao Wallpapers')
-        : (zh ? `网盘猫壁纸 · 第 ${p} 页` : `Wangpanmao Wallpapers · Page ${p}`),
-      url: p === 1 ? WP_SITE : WP_SITE + 'p/' + p + '.html'
+      title: zh ? it.title : 'Live wallpaper #' + it.id + ' — Wangpanmao',
+      url: WP_SITE + 'w/' + it.id + '.html'
     });
   }
   return list;

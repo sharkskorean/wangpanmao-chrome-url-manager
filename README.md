@@ -3,7 +3,7 @@
 > **Chrome 插件 / Chrome Extension** — 一键复制当前窗口所有标签页网址，批量打开网址，还能当**网址收藏夹**用：网址分类收藏、点开就走。把老牌 `Copy All URLs` 和 `Bulk URL Opener` 两个插件合二为一，Manifest V3 重写。**界面中英双语，按浏览器语言自动切换。**
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-2f7d32)](https://developer.chrome.com/docs/extensions/develop/migrate)
-[![Version](https://img.shields.io/badge/version-1.5.1-c2187b)](#更新日志)
+[![Version](https://img.shields.io/badge/version-1.5.2-c2187b)](#更新日志)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ![复制网址](screenshots/popup-copy.png)
@@ -18,7 +18,7 @@
 | **英文下载地址** / English download | [Releases · wangpanmao-chrome-url-manager](https://github.com/sharkskorean/wangpanmao-chrome-url-manager/releases/latest) |
 | 英文说明页（只有说明，源码不在这） | [wangpanmao-chrome-url-manager-en](https://github.com/sharkskorean/wangpanmao-chrome-url-manager-en) |
 
-最新版本 **v1.5.1**，包名 `wangpanmao-url-manager_v1.5.1.zip`，解压后按下面「安装」加载即可。
+最新版本 **v1.5.2**，包名 `wangpanmao-url-manager_v1.5.2.zip`，解压后按下面「安装」加载即可。
 
 ## 这个 Chrome 插件能干什么
 
@@ -49,7 +49,7 @@
 
 - 就是一个**网址收藏夹**：把要留着的页面按分类存起来，下次要用直接从库里点开，比浏览器书签更好管批量
 - 分类管理：内置 **壁纸 / 淘宝 / 小红书 / 未分类**，可自己新建、重命名、删除（删除二次确认，会连带删掉该分类下的网址）
-- **装好就有一组能用的网址**：「壁纸」分类预置 10 条，全部是网盘猫自家壁纸站的页面（首页 + 第 2~10 页），装完直接点开就能看，不用先自己攒库。预置只在库里一条都没有时写入一次，已有收藏的老用户不受影响；英文浏览器只把标题换成英文，链接还是本站
+- **装好就有一组能用的网址**：「壁纸」分类预置 10 条，全部是网盘猫壁纸站真实存在的页面（首页 + 最新 9 条壁纸详情），装完直接点开就能看，不用先自己攒库。预置只在库里一条都没有时写入一次，已有收藏的老用户不受影响；英文浏览器只把标题换成英文，链接还是本站
 - 列表「标题 + 网址」两行显示，支持搜索
 - **点一下直接打开**；勾选多条可「打开选中（N）」批量打开
 - **打开过的明显不同**：淡绿底 + 左侧绿条、标题变灰、右侧「已打开 10:08」徽标（开过多次显示「3 次」）
@@ -116,6 +116,11 @@
 （可在 `chrome://extensions/shortcuts` 自行修改）
 
 ## 更新日志
+
+### v1.5.2
+
+- 预置的 10 条网址换成壁纸站**真实页面**：首页 + 最新 9 条壁纸详情（`/w/2984.html` 这一类），全部逐个验证可访问
+- 安装成功页的推荐文案改掉「720P / 扫码转存」这类短板描述，改成「全部免费、种类多、更新快」
 
 ### v1.5.1
 

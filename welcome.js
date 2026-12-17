@@ -12,10 +12,10 @@
     zh: {
       banner: {
         tag: '自家站点',
-        title: '网盘猫壁纸 · 720P 手机动态壁纸',
-        desc: '点开任意一条看动态预览，扫码转存百度网盘，全部免费下载。',
+        title: '网盘猫壁纸 · 动态壁纸，全部免费',
+        desc: '种类多、更新快，风景 / 星空 / 动物 / 二次元都有，看上哪张点开就能看它动起来。',
         url: 'https://wallpaper.wangpanmao.com/',
-        go: '去逛壁纸站 →'
+        go: '去壁纸站看看 →'
       },
       cards: [
         { ic: '🐱', title: '网盘猫主站', desc: '网盘猫出品的工具、资源与更新都在这里。', url: 'https://wangpanmao.com/' },
@@ -27,10 +27,10 @@
     en: {
       banner: {
         tag: 'Our site',
-        title: 'Wangpanmao Wallpapers — free 720P live wallpapers',
-        desc: 'Tap any item to preview the motion, then save it from the cloud drive. All free.',
+        title: 'Wangpanmao Wallpapers — live wallpapers, all free',
+        desc: 'Plenty of styles and updated often — scenery, space, animals, anime. Open any one to watch it move.',
         url: 'https://wallpaper.wangpanmao.com/',
-        go: 'Browse wallpapers →'
+        go: 'Browse the site →'
       },
       cards: [
         { ic: '🐱', title: 'Wangpanmao', desc: 'Tools and resources by the same author.', url: 'https://wangpanmao.com/' },
@@ -50,7 +50,7 @@
       steps: [
         { h: '复制网址', p: '点工具栏图标 →「复制网址」，当前窗口所有标签页地址一键复制，一行一个。快捷键 Alt + C。' },
         { h: '批量打开', p: '「批量打开」里粘一堆乱七八糟的链接，自动只挑出网址，一次全开成标签页。' },
-        { h: '网址收藏夹', p: '「网址库」里已经预置了壁纸站 10 个页面，点开就走；想收别的页面右键即可。' }
+        { h: '网址收藏夹', p: '「网址库」已经放了几条壁纸站的最新壁纸，点开就看；想收别的页面右键即可。' }
       ],
       adsHead: '顺手推荐',
       adsSub: '自家站点与工具',
@@ -64,7 +64,7 @@
       steps: [
         { h: 'Copy URLs', p: 'Toolbar icon → "Copy URLs" grabs every tab address in this window, one per line. Shortcut Alt + C.' },
         { h: 'Bulk open', p: 'Paste a messy pile of links into "Bulk Open" — only the URLs are kept and opened as tabs.' },
-        { h: 'URL library', p: 'The library already ships with 10 wallpaper pages; right-click any page to save more.' }
+        { h: 'URL library', p: 'The library already holds a few fresh wallpapers from our site; right-click any page to save more.' }
       ],
       adsHead: 'Also from us',
       adsSub: 'Our sites and tools',

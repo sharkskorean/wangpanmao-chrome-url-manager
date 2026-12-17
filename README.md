@@ -1,9 +1,9 @@
 # 网盘猫URL批量管理 · Chrome 插件（Chrome Extension）
 
-> **Chrome 插件 / Chrome Extension** — 一键复制当前窗口所有标签页网址，批量打开网址，还能当**网址收藏夹**用：网址分类收藏、点开就走。把老牌 `Copy All URLs` 和 `Bulk URL Opener` 两个插件合二为一，Manifest V3 重写。
+> **Chrome 插件 / Chrome Extension** — 一键复制当前窗口所有标签页网址，批量打开网址，还能当**网址收藏夹**用：网址分类收藏、点开就走。把老牌 `Copy All URLs` 和 `Bulk URL Opener` 两个插件合二为一，Manifest V3 重写。**界面中英双语，按浏览器语言自动切换。**
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-2f7d32)](https://developer.chrome.com/docs/extensions/develop/migrate)
-[![Version](https://img.shields.io/badge/version-1.3.1-c2187b)](#更新日志)
+[![Version](https://img.shields.io/badge/version-1.4.0-c2187b)](#更新日志)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ![复制网址](screenshots/popup-copy.png)
@@ -18,7 +18,7 @@
 | **英文下载地址** / English download | [Releases · wangpanmao-chrome-url-manager](https://github.com/sharkskorean/wangpanmao-chrome-url-manager/releases/latest) |
 | 英文说明页（只有说明，源码不在这） | [wangpanmao-chrome-url-manager-en](https://github.com/sharkskorean/wangpanmao-chrome-url-manager-en) |
 
-最新版本 **v1.3.1**，包名 `wangpanmao-url-manager_v1.3.1.zip`，解压后按下面「安装」加载即可。
+最新版本 **v1.4.0**，包名 `wangpanmao-url-manager_v1.4.0.zip`，解压后按下面「安装」加载即可。
 
 ## 这个 Chrome 插件能干什么
 
@@ -105,6 +105,13 @@
 （可在 `chrome://extensions/shortcuts` 自行修改）
 
 ## 更新日志
+
+### v1.4.0
+
+- **界面中英双语**：按浏览器语言自动切换（中文环境显示中文，英文环境显示英文），无需手动设置
+- 右键菜单、插件名称与描述也跟随系统语言（Chrome 原生 `_locales` 多语言）
+- 英文界面截图见 [English description](https://github.com/sharkskorean/wangpanmao-chrome-url-manager-en)
+- 修：切语言后「网址打开后」选项文字不再吞掉单选按钮；打开提示不再出现双逗号
 
 ### v1.3.1
 

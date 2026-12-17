@@ -1,0 +1,31 @@
+{
+  "appName": {
+    "message": "Wangpanmao URL Batch Manager",
+    "description": "Extension name"
+  },
+  "appShort": {
+    "message": "WP URL Manager",
+    "description": "Short name"
+  },
+  "appDesc": {
+    "message": "Copy every tab URL in the current window with one click, open a list of URLs in bulk, and keep a categorized URL bookmark library — a Chrome extension by Wangpanmao.",
+    "description": "Extension description"
+  },
+  "cmdCopy": {
+    "message": "Copy all URLs in the current window",
+    "description": "Shortcut description"
+  },
+  "cmdOpen": {
+    "message": "Open the panel and paste URLs to open in bulk",
+    "description": "Shortcut description"
+  },
+  "menuCopy": {
+    "message": "Copy all URLs in this window"
+  },
+  "menuSave": {
+    "message": "Save to URL library"
+  },
+  "menuOpen": {
+    "message": "Open URLs in bulk…"
+  }
+}

@@ -1,6 +1,7 @@
 /* 网盘猫URL批量管理 v1.2.0 — 复制网址 / 批量打开 / 网址库（MV3） */
 
 const $ = (s) => document.querySelector(s);
+const t = (k, v) => I18N.t(k, v);
 
 const FALLBACK_ICON =
   'data:image/svg+xml;utf8,' +
@@ -25,15 +26,16 @@ const DEFAULTS = {
   libAfter: 'keep',
   libCat: 'all',
   saveCatId: '',
-  importCatId: ''
+  importCatId: '',
+  lang: 'auto'
 };
 
 const LIB_KEY = 'library';
 const DEFAULT_CATS = [
-  { id: 'c_wallpaper', name: '壁纸' },
-  { id: 'c_taobao', name: '淘宝' },
-  { id: 'c_xhs', name: '小红书' },
-  { id: 'c_misc', name: '未分类' }
+  { id: 'c_wallpaper', name: '壁纸', builtin: true },
+  { id: 'c_taobao', name: '淘宝', builtin: true },
+  { id: 'c_xhs', name: '小红书', builtin: true },
+  { id: 'c_misc', name: '未分类', builtin: true }
 ];
 
 let settings = { ...DEFAULTS };
@@ -108,7 +110,13 @@ function normalizeLib(raw) {
   const out = { categories: [], items: [] };
   if (raw && Array.isArray(raw.categories)) {
     for (const c of raw.categories) {
-      if (c && c.id && c.name) out.categories.push({ id: String(c.id), name: String(c.name) });
+      if (c && c.id && c.name) {
+        out.categories.push({
+          id: String(c.id),
+          name: String(c.name),
+          builtin: !!c.builtin || DEFAULT_CATS.some((d) => d.id === c.id)
+        });
+      }
     }
   }
   if (raw && Array.isArray(raw.items)) {
@@ -128,7 +136,7 @@ function normalizeLib(raw) {
   const ids = new Set(out.categories.map((c) => c.id));
   for (const d of DEFAULT_CATS) {
     if (!ids.has(d.id)) {
-      out.categories.push({ id: d.id, name: d.name });
+      out.categories.push({ id: d.id, name: d.name, builtin: true });
       ids.add(d.id);
     }
   }
@@ -145,9 +153,18 @@ async function saveLibrary() {
   await chrome.storage.local.set({ [LIB_KEY]: lib });
 }
 
+function catLabel(c) {
+  if (!c) return t('lib.uncat');
+  if (c.builtin) {
+    const key = 'cat.' + c.id;
+    const s = t(key);
+    if (s !== key) return s;
+  }
+  return c.name;
+}
+
 function catName(id) {
-  const c = lib.categories.find((x) => x.id === id);
-  return c ? c.name : '未分类';
+  return catLabel(lib.categories.find((x) => x.id === id));
 }
 
 function itemsInCat(catId) {
@@ -233,11 +250,12 @@ function renderTabs() {
   box.textContent = '';
   const picked = currentTabs.filter((t) => copySel.has(t.id)).length;
   $('#copyCount').textContent =
-    `${currentTabs.length} 个标签` + (picked ? ` · 已选 ${picked}` : '');
-  $('#copySelAll').textContent = picked === currentTabs.length && currentTabs.length ? '取消全选' : '全选';
+    t('copy.count', { n: currentTabs.length }) + (picked ? t('copy.selSuffix', { n: picked }) : '');
+  $('#copySelAll').textContent =
+    picked === currentTabs.length && currentTabs.length ? t('copy.selNone') : t('copy.selAll');
 
   if (!currentTabs.length) {
-    box.appendChild(el('div', 'empty', '没有可复制的网址'));
+    box.appendChild(el('div', 'empty', t('copy.empty')));
     return;
   }
 
@@ -360,19 +378,19 @@ async function doCopy() {
   await refreshTabs();
   const tabs = selectedCopyTabs();
   if (!tabs.length) {
-    flash(msg, '没有可复制的网址', true);
+    flash(msg, t('copy.empty'), true);
     return;
   }
   const { text, html } = buildOutput(tabs);
   const ok = await writeClipboard(text, html);
   if (!ok) {
-    flash(msg, '复制失败，请重试', true);
+    flash(msg, t('copy.fail'), true);
     return;
   }
   const n = tabs.length;
   const label = btn.textContent;
-  btn.textContent = `已复制 ${n} 个`;
-  flashTmp(msg, settings.copyFormat === 'text' ? '已复制网址，一行一个' : '已复制', false, 2200);
+  btn.textContent = t('copy.done', { n });
+  flashTmp(msg, settings.copyFormat === 'text' ? t('copy.doneText') : t('copy.doneOther'), false, 2200);
   setTimeout(() => {
     btn.textContent = label;
   }, 2200);
@@ -386,7 +404,7 @@ function fillSaveCat() {
   for (const c of lib.categories) {
     const o = document.createElement('option');
     o.value = c.id;
-    o.textContent = c.name;
+    o.textContent = catLabel(c);
     sel.appendChild(o);
   }
   if (keep && lib.categories.some((c) => c.id === keep)) sel.value = keep;
@@ -399,7 +417,7 @@ async function saveCopyToLib() {
   await refreshTabs();
   const tabs = selectedCopyTabs();
   if (!tabs.length) {
-    flash(msg, '没有可保存的网址', true);
+    flash(msg, t('save.none'), true);
     return;
   }
   const catId = $('#saveCat').value || 'c_misc';
@@ -407,14 +425,18 @@ async function saveCopyToLib() {
   await saveLibrary();
   renderCatChips();
   renderLibrary();
-  flash(msg, `已保存 ${r.added} 条到「${catName(catId)}」` + (r.updated ? `，更新 ${r.updated} 条` : ''));
+  flash(
+    msg,
+    t('save.ok', { n: r.added, cat: catName(catId) }) +
+      (r.updated ? t('save.updated', { n: r.updated }) : '')
+  );
 }
 
 async function saveOpenListToLib() {
   const msg = $('#pasteMsg');
   const list = parseList();
   if (!list.length) {
-    flash(msg, '列表是空的', true);
+    flash(msg, t('save.emptyList'), true);
     return;
   }
   const catId = settings.saveCatId || (lib.categories[0] && lib.categories[0].id) || 'c_misc';
@@ -422,7 +444,7 @@ async function saveOpenListToLib() {
   await saveLibrary();
   renderCatChips();
   renderLibrary();
-  flash(msg, `已保存 ${r.added} 条到「${catName(catId)}」`);
+  flash(msg, t('save.ok', { n: r.added, cat: catName(catId) }));
 }
 
 /* ---------------- 批量打开 ---------------- */
@@ -454,7 +476,7 @@ function parseList() {
 
 function updateOpenCount() {
   const n = parseList().length;
-  $('#openCount').textContent = `${n} 个`;
+  $('#openCount').textContent = t('open.count', { n });
   return n;
 }
 
@@ -463,11 +485,11 @@ async function doOpen() {
   const msg = $('#openMsg');
   const list = parseList();
   if (!list.length) {
-    flash(msg, '请先粘贴至少一个网址', true);
+    flash(msg, t('open.empty'), true);
     return;
   }
   btn.disabled = true;
-  flash(msg, `正在打开 0 / ${list.length} …`);
+  flash(msg, t('open.opening', { d: 0, n: list.length }));
 
   settings.urlsText = $('#urls').value;
   chrome.storage.local.set({ urlsText: settings.urlsText });
@@ -475,7 +497,7 @@ async function doOpen() {
   try {
     await chrome.runtime.sendMessage({ type: 'OPEN_URLS', urls: list, mode: settings.openMode });
   } catch (e) {
-    flash(msg, '打开失败：' + (e && e.message ? e.message : e), true);
+    flash(msg, t('open.fail', { e: (e && e.message ? e.message : e) }), true);
     btn.disabled = false;
     return;
   }
@@ -511,6 +533,7 @@ function tidyUrl(u) {
 function tidyTitle(t) {
   let s = String(t || '').replace(/\s+/g, ' ').trim();
   s = s.replace(/(?:复制(?:这段|此|本条|这条|链接|打开|口令)[\s\S]*)$/, '');
+  s = s.replace(/(?:copy (?:this|the) (?:link|url|content)[\s\S]*)$/i, '');
   s = s.replace(/^[\s\-–—•·*#>|:：,、。，]+/, '');
   s = s.replace(/^(?:\d{1,3}[.、)）]|\(\d{1,3}\))\s*/, '');
   s = s.replace(/[\s\-–—•·*#>|:：,、。，；！？）】》」"'…]+$/, '');
@@ -572,7 +595,7 @@ function fillImportCat() {
   for (const c of lib.categories) {
     const o = document.createElement('option');
     o.value = c.id;
-    o.textContent = c.name;
+    o.textContent = catLabel(c);
     sel.appendChild(o);
   }
   if (keep && lib.categories.some((c) => c.id === keep)) sel.value = keep;
@@ -582,13 +605,14 @@ function fillImportCat() {
 
 function updateImportStat() {
   const { items, ignored } = parseImportText($('#importText').value);
-  $('#importStat').textContent = `识别 ${items.length} 个网址` + (ignored ? ` · 忽略 ${ignored} 行` : '');
+  $('#importStat').textContent =
+    t('imp.stat', { n: items.length }) + (ignored ? t('imp.statIgnored', { m: ignored }) : '');
 }
 
 async function toggleImport(open) {
   $('#importPane').hidden = !open;
   $('#panel-library').classList.toggle('importing', open);
-  $('#importOpenBtn').textContent = open ? '收起' : '导入';
+  $('#importOpenBtn').textContent = open ? t('imp.collapse') : t('imp.btn');
   $('#importMsg').textContent = '';
   if (open) {
     fillImportCat();
@@ -610,7 +634,7 @@ async function doImport() {
   const msg = $('#importMsg');
   const { items, ignored, dup } = parseImportText($('#importText').value);
   if (!items.length) {
-    flash(msg, '没识别到网址，检查一下粘贴内容', true);
+    flash(msg, t('imp.none'), true);
     return;
   }
   const cat = $('#importCat').value || 'c_misc';
@@ -625,10 +649,10 @@ async function doImport() {
   flash(
     $('#libMsg'),
     r.added
-      ? `已导入 ${r.added} 条到「${catName(cat)}」` +
-          (ignored ? `，忽略 ${ignored} 行` : '') +
-          (dup ? `，重复 ${dup} 条` : '')
-      : `这些网址都在「${catName(cat)}」里了，没有新增` + (dup ? `（重复 ${dup} 条）` : ''),
+      ? t('imp.ok', { n: r.added, cat: catName(cat) }) +
+          (ignored ? t('imp.ignored', { m: ignored }) : '') +
+          (dup ? t('imp.dup', { k: dup }) : '')
+      : t('imp.allDup', { cat: catName(cat) }) + (dup ? t('imp.allDupTail', { k: dup }) : ''),
     !r.added
   );
 }
@@ -650,9 +674,9 @@ function renderCatChips() {
     });
     return c;
   };
-  box.appendChild(mk('all', '全部', lib.items.length));
+  box.appendChild(mk('all', t('lib.all'), lib.items.length));
   for (const c of lib.categories) {
-    box.appendChild(mk(c.id, c.name, lib.items.filter((i) => i.catId === c.id).length));
+    box.appendChild(mk(c.id, catLabel(c), lib.items.filter((i) => i.catId === c.id).length));
   }
 
   const custom = settings.libCat !== 'all' && lib.categories.some((c) => c.id === settings.libCat);
@@ -683,13 +707,18 @@ function renderLibrary() {
   const list = visibleLibItems();
   const opened = list.filter((i) => i.openedAt).length;
   $('#libCount').textContent =
-    `${list.length} 条` + (opened ? ` · 已打开 ${opened}` : '') + (libSel.size ? ` · 已选 ${libSel.size}` : '');
-  $('#libOpenBtn').textContent = libSel.size ? `打开选中（${libSel.size}）` : '打开选中';
-  $('#libSelAll').textContent = list.length && list.every((i) => libSel.has(i.id)) ? '取消全选' : '全选';
+    t('lib.count', { n: list.length }) +
+    (opened ? t('lib.countOpened', { n: opened }) : '') +
+    (libSel.size ? t('lib.countSel', { n: libSel.size }) : '');
+  $('#libOpenBtn').textContent = libSel.size
+    ? t('lib.openSelN', { n: libSel.size })
+    : t('lib.openSel');
+  $('#libSelAll').textContent =
+    list.length && list.every((i) => libSel.has(i.id)) ? t('copy.selNone') : t('copy.selAll');
 
   if (!list.length) {
     box.appendChild(
-      el('div', 'empty', lib.items.length ? '这个分类还没收藏网址' : '库是空的：去「复制网址」页勾选后点「保存到库」')
+      el('div', 'empty', lib.items.length ? t('lib.emptyCat') : t('lib.emptyAll'))
     );
     return;
   }
@@ -714,21 +743,21 @@ function renderLibrary() {
     title.title = it.title || '';
     const url = el('div', 'u', it.url);
     url.title = it.url;
-    if (it.openedAt) url.title = `已打开 ${fmtTime(it.openedAt)}`;
+    if (it.openedAt) url.title = t('lib.badgeOpened', { time: fmtTime(it.openedAt) });
     mid.append(title, url);
 
     row.append(cb, mid);
 
     const right = el('div', 'rt');
     if (it.openedAt) {
-      right.appendChild(el('span', 'badge ok', '已打开 ' + fmtTime(it.openedAt)));
-      if (it.opens > 1) right.appendChild(el('span', 'badge', it.opens + ' 次'));
+      right.appendChild(el('span', 'badge ok', t('lib.badgeOpened', { time: fmtTime(it.openedAt) })));
+      if (it.opens > 1) right.appendChild(el('span', 'badge', t('lib.badgeTimes', { n: it.opens })));
     } else {
-      right.appendChild(el('span', 'badge wait', '未打开'));
+      right.appendChild(el('span', 'badge wait', t('lib.badgeWait')));
     }
     row.appendChild(right);
 
-    row.title = '点一下直接打开这个网址';
+    row.title = t('lib.rowTitle');
     row.addEventListener('click', () => openLibraryItems([it.id]));
     row.addEventListener('auxclick', (e) => {
       if (e.button === 1) openLibraryItems([it.id]);
@@ -752,7 +781,7 @@ async function openLibraryItems(ids) {
   const msg = $('#libMsg');
   const targets = lib.items.filter((i) => ids.includes(i.id));
   if (!targets.length) {
-    flash(msg, '先勾选要打开的网址', true);
+    flash(msg, t('lib.selectFirst'), true);
     return;
   }
 
@@ -805,15 +834,15 @@ async function openLibraryItems(ids) {
     try {
       await chrome.runtime.sendMessage({ type: 'OPEN_URLS', urls: toOpen.map((i) => i.url), mode: 'tab' });
     } catch (e) {
-      flash(msg, '打开失败：' + (e && e.message ? e.message : e), true);
+      flash(msg, t('open.fail', { e: (e && e.message ? e.message : e) }), true);
       return;
     }
   }
 
-  const parts = [`已打开 ${targets.length} 个`];
-  if (already.length) parts.push(`${already.length} 个本来就在当前窗口开着，已直接切过去`);
-  parts.push(removed ? '已从库中删除' : '仍保留在库中');
-  flash(msg, parts.join('，'));
+  const parts = [t('lib.openedMsg', { n: targets.length })];
+  if (already.length) parts.push(t('lib.already', { n: already.length }));
+  parts.push(removed ? t('lib.removedSuffix') : t('lib.kept'));
+  flash(msg, parts.join(t('lib.sep')));
 }
 
 async function deleteLibraryItems(ids, silent) {
@@ -824,7 +853,7 @@ async function deleteLibraryItems(ids, silent) {
   await saveLibrary();
   renderCatChips();
   renderLibrary();
-  if (!silent) flash($('#libMsg'), `已删除 ${n} 条`);
+  if (!silent) flash($('#libMsg'), t('lib.deletedN', { n }));
   return n;
 }
 
@@ -832,14 +861,14 @@ async function deleteLibraryItems(ids, silent) {
 async function addCategory(name) {
   const nm = String(name || '').trim().slice(0, 12);
   if (!nm) {
-    flash($('#libMsg'), '分类名不能为空', true);
+    flash($('#libMsg'), t('lib.catEmptyName'), true);
     return null;
   }
   if (lib.categories.some((c) => c.name === nm)) {
-    flash($('#libMsg'), '已经有同名分类了', true);
+    flash($('#libMsg'), t('lib.catDup'), true);
     return null;
   }
-  const cat = { id: uid('c_'), name: nm };
+  const cat = { id: uid('c_'), name: nm, builtin: false };
   lib.categories.push(cat);
   await saveLibrary();
   settings.libCat = cat.id;
@@ -848,7 +877,7 @@ async function addCategory(name) {
   renderLibrary();
   fillSaveCat();
   $('#newCatName').value = '';
-  flash($('#libMsg'), `已新建分类「${nm}」`);
+  flash($('#libMsg'), t('lib.catCreated', { cat: nm }));
   return cat;
 }
 
@@ -862,23 +891,26 @@ async function renameCategory() {
   input.select();
   // 复用新建输入框做重命名：点「改写」提交
   const btn = $('#newCatBtn');
-  btn.textContent = '改写';
+  btn.textContent = t('lib.rewrite');
   const commit = async () => {
     const nm = input.value.trim().slice(0, 12);
-    btn.textContent = '＋ 新建';
+    btn.textContent = t('lib.create');
     btn.addEventListener('click', newCatClickHandler);
     input.value = '';
     if (!nm || nm === old) return;
     if (lib.categories.some((c) => c.name === nm)) {
-      flash($('#libMsg'), '已经有同名分类了', true);
+      flash($('#libMsg'), t('lib.catDup'), true);
       return;
     }
     const c = lib.categories.find((x) => x.id === id);
-    if (c) c.name = nm;
+    if (c) {
+      c.name = nm;
+      c.builtin = false;
+    }
     await saveLibrary();
     renderCatChips();
     renderLibrary();
-    flash($('#libMsg'), `已重命名为「${nm}」`);
+    flash($('#libMsg'), t('lib.catRenamed', { cat: nm }));
   };
   btn.removeEventListener('click', newCatClickHandler);
   btn.addEventListener('click', commit, { once: true });
@@ -895,17 +927,17 @@ async function deleteCategory() {
   const btn = $('#libDelCatBtn');
   if (btn.dataset.armed !== '1') {
     btn.dataset.armed = '1';
-    btn.textContent = `确认删除「${name}」？`;
+    btn.textContent = t('lib.confirmDelCat', { cat: name });
     setTimeout(() => {
       if (btn.dataset.armed === '1') {
         btn.dataset.armed = '';
-        btn.textContent = '删除分类';
+        btn.textContent = t('lib.delCat');
       }
     }, 4000);
     return;
   }
   btn.dataset.armed = '';
-  btn.textContent = '删除分类';
+  btn.textContent = t('lib.delCat');
   const n = lib.items.filter((i) => i.catId === id).length;
   lib.items = lib.items.filter((i) => i.catId !== id);
   lib.categories = lib.categories.filter((c) => c.id !== id);
@@ -915,7 +947,7 @@ async function deleteCategory() {
   renderCatChips();
   renderLibrary();
   fillSaveCat();
-  flash($('#libMsg'), `已删除分类「${name}」及其 ${n} 条网址`);
+  flash($('#libMsg'), t('lib.catDeleted', { cat: name, n }));
 }
 
 /* ---------------- 标签切换 ---------------- */
@@ -960,6 +992,8 @@ function toggleFormatRows() {
 
 async function init() {
   await loadSettings();
+  I18N.setLang(!settings.lang || settings.lang === 'auto' ? I18N.detect() : settings.lang);
+  I18N.applyStatic(document);
   await loadLibrary();
   bindSettings();
   fillSaveCat();
@@ -1035,22 +1069,22 @@ async function init() {
     try {
       const txt = await navigator.clipboard.readText();
       if (!txt) {
-        flash($('#pasteMsg'), '剪贴板是空的', true);
+        flash($('#pasteMsg'), t('open.pasteEmpty'), true);
         return;
       }
       $('#urls').value = txt;
       settings.urlsText = txt;
       saveSettings();
       updateOpenCount();
-      flash($('#pasteMsg'), '已粘贴');
+      flash($('#pasteMsg'), t('open.pasted'));
     } catch (e) {
-      flash($('#pasteMsg'), '无法读取剪贴板，请手动 Ctrl+V', true);
+      flash($('#pasteMsg'), t('open.pasteFail'), true);
       $('#urls').focus();
     }
   });
   $('#copyListBtn').addEventListener('click', async () => {
     const ok = await writeClipboard($('#urls').value);
-    flash($('#pasteMsg'), ok ? '已复制列表' : '复制失败', !ok);
+    flash($('#pasteMsg'), ok ? t('open.copiedList') : t('open.copyFail'), !ok);
   });
   $('#clearBtn').addEventListener('click', () => {
     $('#urls').value = '';
@@ -1118,14 +1152,14 @@ async function init() {
   });
   $('#libOpenBtn').addEventListener('click', () => {
     if (!libSel.size) {
-      flash($('#libMsg'), '先勾选要打开的网址（点标题可单个打开）', true);
+      flash($('#libMsg'), t('lib.selectFirstHint'), true);
       return;
     }
     openLibraryItems(Array.from(libSel));
   });
   $('#libDelBtn').addEventListener('click', () => {
     if (!libSel.size) {
-      flash($('#libMsg'), '先勾选要删除的网址', true);
+      flash($('#libMsg'), t('lib.selectDel'), true);
       return;
     }
     deleteLibraryItems(Array.from(libSel));
@@ -1143,14 +1177,14 @@ async function init() {
     try {
       const txt = await navigator.clipboard.readText();
       if (!txt) {
-        flash($('#importMsg'), '剪贴板是空的', true);
+        flash($('#importMsg'), t('imp.pasteEmpty'), true);
         return;
       }
       $('#importText').value = txt;
       updateImportStat();
-      flash($('#importMsg'), '已粘贴');
+      flash($('#importMsg'), t('imp.pasted'));
     } catch (e) {
-      flash($('#importMsg'), '读不了剪贴板，请在框里手动 Ctrl+V', true);
+      flash($('#importMsg'), t('imp.pasteFail'), true);
       $('#importText').focus();
     }
   });
@@ -1159,9 +1193,9 @@ async function init() {
   chrome.runtime.onMessage.addListener((msg) => {
     if (!msg) return;
     if (msg.type === 'OPEN_PROGRESS') {
-      flash($('#openMsg'), `正在打开 ${msg.done} / ${msg.total} …`);
+      flash($('#openMsg'), t('open.opening', { d: msg.done, n: msg.total }));
     } else if (msg.type === 'OPEN_DONE') {
-      flash($('#openMsg'), `已打开 ${msg.total} 个网址`);
+      flash($('#openMsg'), t('open.doneMsg', { n: msg.total }));
     } else if (msg.type === 'LIB_CHANGED') {
       loadLibrary().then(() => {
         renderCatChips();

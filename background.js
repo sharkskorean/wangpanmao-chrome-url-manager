@@ -207,21 +207,53 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 /* ---------------- 右键菜单 ---------------- */
+const MENU_TEXT = {
+  zh: {
+    copy: '复制当前窗口全部网址',
+    save: '保存到网址库',
+    open: '批量打开网址…'
+  },
+  en: {
+    copy: 'Copy all URLs in this window',
+    save: 'Save to URL library',
+    open: 'Open URLs in bulk…'
+  }
+};
+
+function uiLang() {
+  let ui = '';
+  try {
+    ui = (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || '';
+  } catch (e) {
+    ui = '';
+  }
+  return /^zh/i.test(ui || navigator.language || 'en') ? 'zh' : 'en';
+}
+
 function buildMenus() {
+  const s = MENU_TEXT[uiLang()] || MENU_TEXT.zh;
+  const m = (key, fallback) => {
+    try {
+      const v = chrome.i18n.getMessage(key);
+      return v || fallback;
+    } catch (e) {
+      return fallback;
+    }
+  };
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: 'copy-window-urls',
-      title: '复制当前窗口全部网址',
+      title: m('menuCopy', s.copy),
       contexts: ['page', 'frame', 'selection', 'link', 'image']
     });
     chrome.contextMenus.create({
       id: 'save-to-library',
-      title: '保存到网址库',
+      title: m('menuSave', s.save),
       contexts: ['page', 'frame', 'link', 'image']
     });
     chrome.contextMenus.create({
       id: 'open-panel',
-      title: '批量打开网址…',
+      title: m('menuOpen', s.open),
       contexts: ['page', 'frame', 'selection', 'link', 'image']
     });
   });

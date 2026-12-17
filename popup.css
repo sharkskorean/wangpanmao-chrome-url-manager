@@ -325,6 +325,7 @@ textarea {
 
 .librow { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .librow #libSearch { flex: 1 1 auto; min-width: 120px; padding: 5px 8px; font-size: 12px; }
+.librow #newCatName { flex: 0 0 118px; width: 118px; padding: 5px 8px; font-size: 12px; }
 .librow .mini { padding: 4px 8px; }
 .optlabel { font-size: 11px; color: var(--muted); }
 .chk input[type="radio"] { accent-color: var(--brand); margin: 0; }

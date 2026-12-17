@@ -1,0 +1,31 @@
+{
+  "appName": {
+    "message": "网盘猫URL批量管理",
+    "description": "扩展名称"
+  },
+  "appShort": {
+    "message": "网盘猫URL",
+    "description": "短名称"
+  },
+  "appDesc": {
+    "message": "网盘猫出品：一键复制当前窗口所有标签页网址（一行一个），批量打开网址，并把网址分类收藏进「网址库」随时点开——Chrome 插件。",
+    "description": "扩展简介"
+  },
+  "cmdCopy": {
+    "message": "复制当前窗口所有网址",
+    "description": "快捷键说明"
+  },
+  "cmdOpen": {
+    "message": "打开面板并粘贴网址批量打开",
+    "description": "快捷键说明"
+  },
+  "menuCopy": {
+    "message": "复制当前窗口全部网址"
+  },
+  "menuSave": {
+    "message": "保存到网址库"
+  },
+  "menuOpen": {
+    "message": "批量打开网址…"
+  }
+}
